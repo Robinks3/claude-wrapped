@@ -1,0 +1,7 @@
+# Données personnelles et résultats : ne jamais les publier
+data/
+sortie/
+polices/
+reglages.json
+*.zip
+__pycache__/
