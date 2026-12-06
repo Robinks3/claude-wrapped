@@ -1,4 +1,5 @@
 {
+  "_aide": "noms : nom du projet tel que --lister-projets l'affiche, vers son nom parlant. Plusieurs projets peuvent partager un nom. null sort le projet du classement et sa session de la carte du prix. premier_message et session_chere : null garde le texte d'origine, sinon le texte à afficher. masquer_cartes : identifiants des cartes à retirer, listés dans CLAUDE.md.",
   "noms": {
     "recipe-app-v2": "Appli de recettes",
     "recipe-api": "Appli de recettes",

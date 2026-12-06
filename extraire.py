@@ -23,6 +23,8 @@ from functools import lru_cache
 from pathlib import Path
 
 VERSION = "1.0.0"
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ICI = Path(__file__).resolve().parent
 SORTIE = ICI / "data" / "stats.json"
 

@@ -13,12 +13,16 @@ import argparse
 import base64
 import json
 import re
+import sys
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from extraire import heure_locale
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 VERSION = "1.0.0"
 ICI = Path(__file__).resolve().parent
@@ -39,6 +43,9 @@ LANGAGES = {".py": "Python", ".js": "JavaScript", ".mjs": "JavaScript", ".cjs": 
             ".ipynb": "Python", ".r": "R", ".dart": "Dart", ".lua": "Lua"}
 CSS_POLICES = ("https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900"
                "&family=Instrument+Sans:wdth,wght@75..100,400..700&family=IBM+Plex+Mono:wght@400;600&display=swap")
+SENSIBLE = {"une adresse mail": r"[\w.+-]+@[\w-]+\.[\w.]+", "une adresse IP": r"\b\d{1,3}(?:\.\d{1,3}){3}\b",
+            "un mot de passe ou un identifiant": r"mot de passe|password|passwd|\bmdp\b|\blogin\b|\badmin\b|token|api[_ -]?key|secret",
+            "un lien": r"https?://", "un numéro de téléphone": r"(?:\+\d{2}|\b0\d)(?:[ .-]?\d{2}){4}\b"}
 NAVIGATEUR = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
 
@@ -61,6 +68,14 @@ def de_mois(m):
 
 def en_lettres(n):
     return NOMBRES[n] if 0 <= n < len(NOMBRES) else str(n)
+
+
+def signaler(quoi, texte):
+    """Avertit si un texte montré tel quel dans la story contient peut-être une donnée sensible."""
+    trouve = [nom for nom, motif in SENSIBLE.items() if re.search(motif, texte or "", re.I)]
+    if trouve:
+        print(f"Attention : {quoi} contient peut-être {', '.join(trouve)}. Montre-le à la personne "
+              "et propose de le remplacer dans reglages.json.")
 
 
 def lire_reglages():
@@ -178,8 +193,12 @@ def principal(args):
     # Modèles et addition
     modeles = s["modeles"]
     modele_1 = max(modeles.items(), key=lambda kv: kv[1]["appels"])
-    chere = (s["sessions_cheres"] or [{}])[0]
-    titre_chere = reglages.get("session_chere") or chere.get("titre") or "une session sans titre"
+    # Session la plus chère, hors projets sortis du classement : son titre ne doit pas les trahir
+    chere = next((c for c in s["sessions_cheres"] if reglages["noms"].get(c.get("projet"), c.get("projet")) is not None), None)
+    if chere and not reglages.get("session_chere"):
+        signaler("le titre de la session la plus chère", chere.get("titre"))
+    if not reglages.get("premier_message"):
+        signaler("le premier message de l'année", s["premier_prompt"]["texte"])
 
     # Horloge : messages par heure, et l'autre moitié de la journée pour le second pic
     ph = [j["par_heure_prompts"][str(h)] for h in range(24)]
@@ -283,7 +302,8 @@ def principal(args):
         "jetons": {"total": jetons, "lu": tot["lu"] / max(jetons, 1) * 100, "mots": tot["mots_claude"],
                    "romans": round(tot["mots_claude"] / 80000)},
         "addition": {"usd": tot["cout"], "eur": cout_eur, "dateCours": DATE_COURS, "parJour": cout_eur / jours_code,
-                     "chere": {"titre": titre_chere, "eur": chere.get("cout", 0) * COURS_EUR}},
+                     "chere": {"titre": reglages.get("session_chere") or chere.get("titre") or "une session sans titre",
+                               "eur": chere["cout"] * COURS_EUR} if chere else None},
         "manies": {"raison": raison.get("Tu as raison", 0), "question": raison.get("Bonne remarque / question", 0),
                    "bienVu": raison.get("Bien vu", 0), "interruptions": s["prompts"]["interruptions"],
                    "images": s["prompts"]["images"], "clear": s["commandes_slash"].get("/clear", 0)},
@@ -318,7 +338,8 @@ def principal(args):
     sortie.parent.mkdir(exist_ok=True)
     sortie.write_text(page, encoding="utf-8")
     print(f"Chantiers : " + ", ".join(f"{e['nom']} ({e['part']:.0f} %)" for e in escales))
-    print(f"{sortie.relative_to(ICI)} écrit ({sortie.stat().st_size // 1024} Ko), version {VERSION}")
+    etat = "polices intégrées" if polices else "polices chargées en ligne à l'ouverture"
+    print(f"{sortie.relative_to(ICI)} écrit ({sortie.stat().st_size / 1000:.0f} Ko, {etat}), version {VERSION}")
 
 
 if __name__ == "__main__":

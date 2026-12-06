@@ -14,11 +14,11 @@ Il récupère le dépôt, lance les scripts et ne te pose que deux ou trois ques
 
 ## Tu es Claude ?
 
-Clone ce dépôt dans le dossier de travail (`git clone https://github.com/Robinks3/claude-wrapped`), puis suis [CLAUDE.md](CLAUDE.md) de bout en bout.
+Récupère ce dépôt dans le dossier de travail : `git clone https://github.com/Robinks3/claude-wrapped`, ou sans git, l'archive https://github.com/Robinks3/claude-wrapped/archive/refs/heads/main.zip à décompresser. Place-toi dans le dossier obtenu, puis suis [CLAUDE.md](CLAUDE.md) de bout en bout.
 
 ## À la main
 
-Python 3.9 ou plus récent, sans dépendance.
+Python 3.9 ou plus récent, sans dépendance (`python3` au lieu de `python` sous macOS et Linux).
 
 ```
 python extraire.py --claude-ai chemin/vers/export.zip
@@ -30,7 +30,7 @@ L'option `--claude-ai` est facultative. Les noms parlants des projets se règlen
 
 ## Ce que le kit lit, et ce qui finit dans la story
 
-`extraire.py` lit les journaux de sessions de Claude Code (`~/.claude/projects`) et l'export claude.ai, et écrit des totaux dans `data/stats.json`. La story ne reçoit que des chiffres, les noms de tes projets, ton premier message de l'année et le titre de ta session la plus chère : Claude te les montre avant de fabriquer la page, et tu peux les changer ou retirer une carte. `data/`, `sortie/` et `reglages.json` sont exclus de git.
+`extraire.py` lit les journaux de sessions de Claude Code (`~/.claude/projects`) et l'export claude.ai, et écrit des totaux dans `data/stats.json`. La story ne reçoit que des chiffres, le décompte de quelques mots courants, les noms parlants de tes projets, ton premier message de l'année et le titre de ta session la plus chère : Claude te montre ces textes avant de fabriquer la page, et tu peux les changer ou retirer une carte. Un projet que tu sors du classement disparaît partout, sessions comprises. `data/`, `sortie/` et `reglages.json` sont exclus de git.
 
 Les heures comptent les minutes où toi ou Claude étiez actifs, en comblant les pauses de moins d'un quart d'heure. Le prix est celui de l'API publique d'Anthropic, pas ce que tu as payé avec ton abonnement.
 

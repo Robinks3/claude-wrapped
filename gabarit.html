@@ -413,7 +413,7 @@ const CARTES = [
     <div class="bas">
       <h2 class="titre e">Au prix de l'API, ton année vaut</h2>
       <div class="e"><span class="geant moyen compte" data-v="${Math.round(A.usd)}" data-suf=" $">${nb(A.usd)} $</span><span class="unite">soit ${nb(A.eur)} €</span></div>
-      <p class="txt e">Ta session la plus chère, <b>${nb(A.chere.eur)} €</b> : « ${esc(A.chere.titre)} ».</p>
+      ${A.chere ? `<p class="txt e">Ta session la plus chère, <b>${nb(A.chere.eur)} €</b> : « ${esc(A.chere.titre)} ».</p>` : ''}
       <p class="petit e">Soit ${nb(A.parJour)} € par jour depuis ton premier message dans Claude Code. Tarif public de l'API, cours BCE du ${esc(A.dateCours)}.</p>
     </div>`},
   {id: 'ticket', duree: 12000, lum: [.5, .5, .6], obj: null, html: () => `
