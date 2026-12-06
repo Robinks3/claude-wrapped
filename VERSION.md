@@ -2,6 +2,14 @@
 
 La version figure en pied de chaque carte de la story, avec la date de fabrication.
 
+## 1.0.1 (2026-12-06)
+Essais sous Linux (Ubuntu, Python 3.14) depuis un clone du dépôt public, puis sur une année presque vide.
+- Masquer le quiz dans `masquer_cartes` ne fait plus planter la story, et la durée de la carte après la réponse ne dépend plus de sa place.
+- Le quiz se retire sous trois heures d'usage : ses mauvaises réponses passaient au-dessus de la bonne. Le verdict dit « c'est moins » quand la réponse choisie est trop haute.
+- Accords au singulier (un jour, un message), phrases à zéro retirées (second pic de l'heure, lignes de code et série d'un jour dans le récap, plus gros jour sous une heure), « Mon top » sans chantier retiré du récap.
+- `construire.py` avertit quand l'année compte moins de 30 messages ou moins de 3 heures.
+- `extraire.py` : plus d'avertissement de Python 3.14 sur `re.split`.
+
 ## 1.0.0 (2026-12-06)
 Première version publique, pour que chacun fabrique son Claude Wrapped en donnant le lien du dépôt à son Claude Code.
 - `extraire.py` : lit les sessions de Claude Code de la machine (`~/.claude/projects`, ou `CLAUDE_CONFIG_DIR`), d'autres machines au besoin (`--autre-machine`) et l'export claude.ai en .zip ou en dossier (`--claude-ai`, conversations, salons de Claude Code dans le cloud, Claude Design). Seuls les messages tapés comptent, les sessions reprises une seule fois. Heures dans le fuseau de la machine.

@@ -350,8 +350,8 @@ const CARTES = [
   {id: 'premier', duree: 10000, lum: [.3, .22, .45], obj: null, html: () => `
     <h2 class="titre e">Tout a commencé un ${D.premier.jour} ${esc(D.premier.deMois)}, à ${esc(D.premier.heure)}</h2>
     <div class="billet e"><q>${esc(D.premier.texte)}</q><small>Ton premier message de l'année, ${D.premier.ou}. Tel quel.</small></div>
-    <div class="bas"><p class="txt e">${D.premierCode ? `Le premier dans Claude Code arrive le <b>${esc(D.premierCode.date)}</b>.` : `Depuis, tu en as écrit <b>${nb(D.messages - 1)}</b> autres.`}</p></div>`},
-  {id: 'quiz', duree: 0, lum: [.7, .3, .45], obj: null, html: () => `
+    <div class="bas"><p class="txt e">${D.premierCode ? `Le premier dans Claude Code arrive le <b>${esc(D.premierCode.date)}</b>.` : D.messages > 2 ? `Depuis, tu en as écrit <b>${nb(D.messages - 1)}</b> autres.` : D.messages === 2 ? 'Depuis, tu en as écrit un autre.' : ''}</p></div>`},
+  {id: 'quiz', cache: D.quiz.vrai < 3, duree: 0, lum: [.7, .3, .45], obj: null, html: () => `
     <h2 class="titre question e">Combien d'heures as-tu passées avec Claude cette année ?</h2>
     <div class="choix e">${D.quiz.choix.map(c => `<button type="button" data-v="${c}">${nb(c)} h</button>`).join('')}</div>
     <div class="reponse bas">
@@ -368,18 +368,18 @@ const CARTES = [
       <p class="txt e">La moitié font moins de <b>${D.mediane} caractères</b>.${D.manies.images > 1 ? ` Et tu as collé <b>${nb(D.manies.images)} captures d'écran</b>.` : ''}</p>
     </div>`},
   {id: 'serie', duree: 10000, lum: [.5, .3, .55], obj: null, html: () => `
-    <div class="e"><span class="geant compte" data-v="${J.serie}">${J.serie}</span><span class="unite">jours d'affilée</span></div>
+    <div class="e"><span class="geant compte" data-v="${J.serie}">${J.serie}</span><span class="unite">${J.serie > 1 ? "jours d'affilée" : 'jour avec Claude'}</span></div>
     <div class="bas">
       <div class="cal e" role="img" aria-label="Un point par jour de l'année">${calendrier()}</div>
       <div class="legende e"><span><i style="background:var(--acc)"></i>la série</span><span><i style="background:#fff8f2"></i>un jour avec Claude</span><span><i style="background:rgba(255,255,255,.14)"></i>un jour sans</span></div>
-      <p class="txt e">${J.serieEnCours ? `Ta série court depuis le <b>${esc(J.serieDebut)}</b>, et elle continue.` : `Ta plus longue série a commencé le <b>${esc(J.serieDebut)}</b>.`} En tout, ${J.actifs} jours avec Claude sur ${J.ecoules}. Ton plus gros jour, le ${esc(J.recTemps)} : ${nb(J.recTempsH, 1)} heures.</p>
+      <p class="txt e">${J.serieEnCours ? `Ta série court depuis le <b>${esc(J.serieDebut)}</b>, et elle continue.` : `Ta plus longue série a commencé le <b>${esc(J.serieDebut)}</b>.`} En tout, ${J.actifs} ${J.actifs > 1 ? 'jours' : 'jour'} avec Claude sur ${J.ecoules}.${J.recTempsH >= 1 ? ` Ton plus gros jour, le ${esc(J.recTemps)} : ${nb(J.recTempsH, 1)} heures.` : ''}</p>
     </div>`},
   {id: 'heure', duree: 10000, lum: [.5, .3, .42], obj: ASTRE, html: () => `
     ${couronne()}
     <div class="bas">
       <h2 class="titre e">Ton heure de pointe</h2>
       <span class="geant e">${D.heurePic.h} h</span>
-      <p class="txt e"><b>${nb(D.heurePic.n)} messages</b> envoyés à cette heure. ${esc(D.heurePic.secondMot)} presque aussi haut, ${nb(D.heurePic.secondN)} à ${D.heurePic.second} h. Ton jour préféré : le ${esc(H.jourFav)}.</p>
+      <p class="txt e"><b>${nb(D.heurePic.n)} ${D.heurePic.n > 1 ? 'messages</b> envoyés' : 'message</b> envoyé'} à cette heure.${D.heurePic.secondN > 0 ? ` ${esc(D.heurePic.secondMot)} presque aussi haut, ${nb(D.heurePic.secondN)} à ${D.heurePic.second} h.` : ''} Ton jour préféré : le ${esc(H.jourFav)}.</p>
     </div>`},
   {id: 'courbe', cache: am.messages.filter(v => v > 0).length < 3, duree: 10000, lum: [.7, .45, .5], obj: null, html: () => `
     <h2 class="titre e">${maj(MOIS[moisRec])} a tout emporté</h2>
@@ -435,9 +435,9 @@ const CARTES = [
   {id: 'recap', duree: 0, lum: [.5, .2, .5], obj: {k: 'ruban', x: .5, y: .125, s: .12}, html: () => `
     <div class="bas">
       <h2 class="titre-recap e">Mon Claude Wrapped ${D.annee}</h2>
-      <div class="top3 e"><div class="top3-tete"><h3>Mon top ${Math.min(3, TOP5.length)}</h3><h3>lignes de code écrites</h3></div>
-        <ol>${TOP5.slice(0, 3).map(e => `<li><span>${esc(e.nom)}</span><b>${nb(e.lignes)}</b></li>`).join('')}</ol></div>
-      <div class="colonnes une e"><div><h3>Mes chiffres</h3><ul class="deux"><li>${nb(D.messages)} messages</li>${F.pic >= 2 ? `<li>${F.pic} Claude en parallèle</li>` : `<li>${J.actifs} jours avec Claude</li>`}<li>${J.serie} jours de série</li><li>${lignesTxt(D.code.lignes)[0]} ${D.code.lignes >= 1e6 ? 'M ' : ''}lignes de code</li></ul></div></div>
+      ${TOP5.length ? `<div class="top3 e"><div class="top3-tete"><h3>Mon top ${Math.min(3, TOP5.length)}</h3><h3>lignes de code écrites</h3></div>
+        <ol>${TOP5.slice(0, 3).map(e => `<li><span>${esc(e.nom)}</span><b>${nb(e.lignes)}</b></li>`).join('')}</ol></div>` : ''}
+      <div class="colonnes une e"><div><h3>Mes chiffres</h3><ul class="deux"><li>${nb(D.messages)} messages</li>${F.pic >= 2 ? `<li>${F.pic} Claude en parallèle</li>` : `<li>${J.actifs} ${J.actifs > 1 ? 'jours' : 'jour'} avec Claude</li>`}${J.serie > 1 ? `<li>${J.serie} jours de série</li>` : ''}${D.code.lignes > 0 ? `<li>${lignesTxt(D.code.lignes)[0]} ${D.code.lignes >= 1e6 ? 'M ' : ''}lignes de code</li>` : ''}</ul></div></div>
       <div class="colonnes une e"><div><h3 class="semaines-tit"><span class="heu">Heures</span> et <span class="tok">tokens</span>, semaine par semaine</h3>${semaines()}</div></div>
       <div class="colonnes e">
         <div><h3>Heures ensemble</h3><b class="gros">${nb(D.heures.ensemble)} h</b></div>
@@ -619,9 +619,11 @@ if (EXPORT) {
   document.body.classList.add('exporte-page');
   story.classList.add('exporte');
   const q = cartes.find(c => c.dataset.id === 'quiz');
-  q.classList.add('repondu');
-  q.querySelectorAll('.choix button').forEach(b => b.classList.add(Number(b.dataset.v) === D.quiz.vrai ? 'bon' : 'faux'));
-  q.querySelector('.verdict').textContent = 'La bonne réponse :';
+  if (q) {
+    q.classList.add('repondu');
+    q.querySelectorAll('.choix button').forEach(b => b.classList.add(Number(b.dataset.v) === D.quiz.vrai ? 'bon' : 'faux'));
+    q.querySelector('.verdict').textContent = 'La bonne réponse :';
+  }
   if (OK_GL) {
     canvas.width = 1080; canvas.height = 1920; gl.viewport(0, 0, 1080, 1920);
     CARTES.forEach((c, i) => {
@@ -734,13 +736,13 @@ if (EXPORT) {
 
   /* Quiz : la réponse arrive après un choix */
   const quiz = cartes.find(c => c.dataset.id === 'quiz');
-  quiz.querySelectorAll('.choix button').forEach(b => b.addEventListener('click', ev => {
+  if (quiz) quiz.querySelectorAll('.choix button').forEach(b => b.addEventListener('click', ev => {
     ev.stopPropagation();
     if (quiz.classList.contains('repondu') || quiz.querySelector('.bon')) return;
-    const bon = Number(b.dataset.v) === D.quiz.vrai;
+    const v = Number(b.dataset.v), bon = v === D.quiz.vrai;
     quiz.querySelectorAll('.choix button').forEach(x => x.classList.add(Number(x.dataset.v) === D.quiz.vrai ? 'bon' : 'faux'));
-    quiz.querySelector('.verdict').textContent = bon ? 'Gagné, tu te connais bien.' : "Raté, c'est bien plus.";
-    setTimeout(() => { quiz.classList.add('repondu'); compter(quiz); CARTES[2].duree = 8000; ecoule = 0; }, 900);
+    quiz.querySelector('.verdict').textContent = bon ? 'Gagné, tu te connais bien.' : v < D.quiz.vrai ? "Raté, c'est bien plus." : "Raté, c'est moins.";
+    setTimeout(() => { quiz.classList.add('repondu'); compter(quiz); CARTES.find(c => c.id === 'quiz').duree = 8000; ecoule = 0; }, 900);
   }));
 
   /* Gestes : toucher à gauche pour revenir, ailleurs pour avancer, appui long pour la pause */

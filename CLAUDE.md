@@ -42,11 +42,12 @@ Tu aides quelqu'un à fabriquer son Claude Wrapped, une story de 14 cartes sur s
 
 `ouv` (ouverture), `premier` (premier message), `quiz` (heures), `msg` (messages), `serie` (jours d'affilée), `heure` (heure de pointe), `courbe` (mois), `top` (chantiers), `flotte` (Claude en parallèle), `prod` (lignes de code), `addition` (prix au tarif de l'API), `ticket` (mots), `profil`, `recap`.
 
-Certaines cartes se retirent seules quand les données manquent : la courbe sous trois mois d'usage, la flotte sans sessions en parallèle, les chantiers sans projet au-dessus de 4 % des requêtes.
+Certaines cartes se retirent seules quand les données manquent : la courbe sous trois mois d'usage, la flotte sans sessions en parallèle, les chantiers sans projet au-dessus de 4 % des requêtes, le quiz sous trois heures d'usage.
 
 ## Si ça coince
 
 - « Aucun message trouvé » : vérifie que `~/.claude/projects` existe (ou le dossier pointé par la variable `CLAUDE_CONFIG_DIR`) et que l'année est la bonne.
 - L'export claude.ai peut arriver en plusieurs archives : passe-les toutes, en répétant `--claude-ai`.
 - Pas d'Internet pour les polices : `python construire.py --sans-polices` (la page les chargera en ligne à l'ouverture).
+- « Peu de données » à la fin de `construire.py` : moins de 30 messages ou moins de 3 heures sur l'année. La story reste juste mais maigre. Vérifie l'année choisie et pense aux autres machines et à l'export claude.ai avant de la livrer.
 - Un chiffre semble faux : les heures comptent les minutes où la personne ou Claude étaient actifs, les pauses de moins de 15 minutes comprises. Le prix est calculé au tarif public de l'API, ce n'est pas ce qu'elle a payé avec un abonnement.

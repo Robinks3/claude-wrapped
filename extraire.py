@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ICI = Path(__file__).resolve().parent
@@ -409,7 +409,7 @@ def principal(args):
                                 publications += 1
                             if nom in ("Bash", "PowerShell"):
                                 cmd = (e.get("command") or "").strip()
-                                premier = re.split(r"[\s;|&]", cmd, 1)[0].lower() if cmd else ""
+                                premier = re.split(r"[\s;|&]", cmd, maxsplit=1)[0].lower() if cmd else ""
                                 premier = premier.rsplit("\\", 1)[-1].rsplit("/", 1)[-1]
                                 if premier:
                                     bash_cmd[premier] += 1

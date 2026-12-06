@@ -24,7 +24,7 @@ from extraire import heure_locale
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 ICI = Path(__file__).resolve().parent
 COURS_EUR = 0.92584           # 1 $ en euros, cours BCE du 04/12/2026
 DATE_COURS = "4 décembre 2026"
@@ -340,6 +340,10 @@ def principal(args):
     print(f"Chantiers : " + ", ".join(f"{e['nom']} ({e['part']:.0f} %)" for e in escales))
     etat = "polices intégrées" if polices else "polices chargées en ligne à l'ouverture"
     print(f"{sortie.relative_to(ICI)} écrit ({sortie.stat().st_size / 1000:.0f} Ko, {etat}), version {VERSION}")
+    if s["prompts"]["total"] < 30 or vrai < 3:
+        print(f"Peu de données : {s['prompts']['total']} messages et {vrai} h d'usage sur {annee}. La story marche, "
+              "mais plusieurs cartes se retirent ou restent maigres. Préviens la personne, et vérifie l'année "
+              "et les dossiers des autres machines.")
 
 
 if __name__ == "__main__":
